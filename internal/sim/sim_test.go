@@ -522,7 +522,13 @@ func TestSnapshotRejects(t *testing.T) {
 	w := scatteredWorld(t)
 	snap := AppendSnapshot(nil, w.Latest())
 	g := bus.NewFrame(300)
+	// Every cut is tried; with -short, every cut of the first and last
+	// kilobyte and every 97th byte between, as each read is as long as its
+	// cut.
 	for n := range len(snap) {
+		if testing.Short() && n > 1024 && n < len(snap)-1024 && n%97 != 0 {
+			continue
+		}
 		if err := ReadSnapshot(snap[:n], g); err == nil {
 			t.Fatalf("a snapshot cut to %d of %d bytes was read", n, len(snap))
 		}

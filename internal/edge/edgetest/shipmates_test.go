@@ -112,14 +112,15 @@ func TestShipmatesMessages(t *testing.T) {
 		}
 
 		// Bob appears offline: Ann's messages are refused as away, unless
-		// Bob wrote to her in the last half hour, as he did.
+		// Bob wrote to her in the last half hour, as he did. The half hour
+		// ending is chat's TestSayTo: here it would sail a world for 31
+		// minutes.
 		srv.Chat.Update(bus.Account(bob), func(s *aboard.Speaker) { s.Offline = true })
 		if l := a.sayTo(bob, "still there", 5); l.GetRefused() != pb.ChatRefusal_CHAT_REFUSAL_UNSPECIFIED {
 			t.Fatalf("to a shipmate offline who wrote to her: %v", l)
 		}
-		time.Sleep(31 * time.Minute)
-		if l := a.sayTo(bob, "gone quiet", 6); l.GetRefused() != pb.ChatRefusal_CHAT_REFUSAL_AWAY {
-			t.Fatalf("to a shipmate offline: %v", l)
+		if l := d.sayTo(bob, "anyone home", 6); l.GetRefused() != pb.ChatRefusal_CHAT_REFUSAL_AWAY {
+			t.Fatalf("to someone offline who is no shipmate: %v", l)
 		}
 		srv.Chat.Update(bus.Account(bob), func(s *aboard.Speaker) { s.Offline = false })
 
@@ -158,8 +159,17 @@ func TestShipmatesMessages(t *testing.T) {
 		for _, l := range r.Lines {
 			texts = append(texts, l.Text)
 		}
+		// The thread's lines of the last half hour (older ones gone is the
+		// rings' TestExpires), the one reported marked.
+		marked := 0
+		for _, l := range r.Lines {
+			if l.Reported {
+				marked++
+			}
+		}
 		if r.ReportedName != "Ann Bonny" || !strings.Contains(r.Place, "shipmates") || len(r.People) != 2 ||
-			strings.Join(texts, "|") != "on again" || !r.Lines[0].Reported {
+			strings.Join(texts, "|") != "fair winds from the west|and to you|still there|on again" ||
+			!r.Lines[len(r.Lines)-1].Reported || marked != 1 {
 			t.Fatalf("the report of a thread: %+v, lines %q", r, texts)
 		}
 
@@ -199,7 +209,7 @@ func TestShipmatesMessages(t *testing.T) {
 		rec := httptest.NewRecorder()
 		srv.Metrics.Handler().ServeHTTP(rec, httptest.NewRequest("GET", "/metrics", nil))
 		logged, metrics := cw.log.String(), rec.Body.String()
-		for _, text := range []string{"fair winds", "and to you", "stranger", "kittiwake", "still there", "gone quiet", "on again", "are you there", "after the end"} {
+		for _, text := range []string{"fair winds", "and to you", "stranger", "kittiwake", "still there", "anyone home", "on again", "are you there", "after the end"} {
 			if strings.Contains(logged, text) || strings.Contains(metrics, text) {
 				t.Errorf("%q reached the log or the metrics", text)
 			}
