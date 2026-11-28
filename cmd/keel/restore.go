@@ -15,8 +15,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jackc/pgx/v5/pgconn"
-
 	"github.com/daneelvt/keel-over-the-edge/internal/obs"
 	"github.com/daneelvt/keel-over-the-edge/internal/store"
 )
@@ -282,8 +280,7 @@ func (r *restorer) readOnceUp(ctx context.Context, user, password, database stri
 	deadline := time.Now().Add(r.connectWait)
 	for {
 		d, err := r.read(ctx, user, password, database)
-		var ce *pgconn.ConnectError
-		if err == nil || !errors.As(err, &ce) || time.Now().Add(r.poll).After(deadline) {
+		if err == nil || !store.NotUpYet(err) || time.Now().Add(r.poll).After(deadline) {
 			return d, err
 		}
 		r.log.Info("restoring", "phase", "connecting", "reason", err.Error())
