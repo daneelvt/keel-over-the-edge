@@ -8545,7 +8545,11 @@ established connections, the tailnet's interface, the cluster's own pod
 and service networks, DHCP's answers, and the ICMP that keeps a network
 working. Its `forward` drops any new connection arriving from the public
 interface, so no NodePort or host port is reachable whatever a Service
-says. It is written in one transaction that never touches another table:
+says, and refuses any connection to a Service's address that would leave
+by it: a Service with no ready endpoint, as while a database's primary
+restarts, is passed by kube-router's accept before kube-proxy's reject,
+and its connections would go out to the internet unanswered for two
+minutes rather than be refused. It is written in one transaction that never touches another table:
 k3s's and Tailscale's rules are theirs. Ubuntu's `nftables.service` stays
 off, as it flushes every table when it starts and stops.
 
@@ -9504,7 +9508,10 @@ account that may make, read and delete databases there, read the one
 password, and nothing else,
 it makes `keel-restore-check`, one instance recovered from the live
 archive with the read-only key and with no archiver of its own, so it can
-never write into what it reads; waits for it, up to 45 minutes; and
+never write into what it reads; waits for it, up to 45 minutes; connects,
+trying again for two minutes while it cannot (CloudNativePG calls the
+database ready as its primary restarts, and its Service may have no ready
+endpoint for a moment after); and
 checks, as the role CloudNativePG made for it, that the schema is at
 least this build's, every table of the migrations exists, the world, its
 lease and its checkpoint are there, and the newest checkpoint is younger

@@ -15,6 +15,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/jackc/pgx/v5/pgconn"
+
 	"github.com/daneelvt/keel-over-the-edge/internal/obs"
 	"github.com/daneelvt/keel-over-the-edge/internal/store"
 )
@@ -110,7 +112,7 @@ func restoreTest(ctx context.Context, args []string, getenv func(string) string,
 	if err != nil {
 		return err
 	}
-	r := &restorer{kube: k, cfg: cfg, log: obs.NewLogger(stdout, slog.LevelInfo, buildID()), poll: 5 * time.Second}
+	r := &restorer{kube: k, cfg: cfg, log: obs.NewLogger(stdout, slog.LevelInfo, buildID()), poll: 5 * time.Second, connectWait: 2 * time.Minute}
 	r.read = r.readTLS
 	if !r.run(ctx).passed() {
 		return errRestoreFailed
@@ -126,6 +128,11 @@ type restorer struct {
 	// poll is how often the cluster is looked at while it is made or
 	// deleted.
 	poll time.Duration
+	// connectWait is how long the restored database is tried while it
+	// cannot be connected to: CloudNativePG calls the cluster ready as its
+	// primary restarts, and its Service may have no ready endpoint for a
+	// moment after.
+	connectWait time.Duration
 	// read reads the restored database as its owner; tests replace it.
 	read func(ctx context.Context, user, password, database string) (store.Restored, error)
 }
@@ -254,7 +261,7 @@ func (r *restorer) restore(ctx context.Context) (res restoreResult) {
 		return fail("reading the restored database's password: %v", err)
 	}
 	var err error
-	res.restored, err = r.read(ctx, string(app.Data["username"]), string(app.Data["password"]), string(app.Data["dbname"]))
+	res.restored, err = r.readOnceUp(ctx, string(app.Data["username"]), string(app.Data["password"]), string(app.Data["dbname"]))
 	if err != nil {
 		return fail("reading the restored database: %v", err)
 	}
@@ -266,6 +273,26 @@ func (r *restorer) restore(ctx context.Context) (res restoreResult) {
 		res.eventAge = now.Sub(res.restored.Event)
 	}
 	return checkRestored(res, r.cfg.MaxAge)
+}
+
+// readOnceUp reads the restored database, trying again every poll for as
+// long as connectWait while it cannot be connected to, and logging each
+// try that could not. What fails once connected fails at once.
+func (r *restorer) readOnceUp(ctx context.Context, user, password, database string) (store.Restored, error) {
+	deadline := time.Now().Add(r.connectWait)
+	for {
+		d, err := r.read(ctx, user, password, database)
+		var ce *pgconn.ConnectError
+		if err == nil || !errors.As(err, &ce) || time.Now().Add(r.poll).After(deadline) {
+			return d, err
+		}
+		r.log.Info("restoring", "phase", "connecting", "reason", err.Error())
+		select {
+		case <-ctx.Done():
+			return d, err
+		case <-time.After(r.poll):
+		}
+	}
 }
 
 // checkRestored fails res when what was restored is not what a database
@@ -370,7 +397,9 @@ func (r *restorer) readTLS(ctx context.Context, user, password, database string)
 	}
 	host := restoreCluster + "-rw." + r.kube.Namespace + ".svc"
 	return store.ReadRestored(ctx, store.RestoredDB{
-		URL:  "postgres://" + host + ":5432/" + url.PathEscape(database) + "?application_name=keel%20restore-test",
+		// A try that hears nothing gives up in 10 seconds, not the kernel's
+		// two minutes: readOnceUp tries again.
+		URL:  "postgres://" + host + ":5432/" + url.PathEscape(database) + "?application_name=keel%20restore-test&connect_timeout=10",
 		User: user, Password: password, RootCAs: pool,
 	})
 }

@@ -287,6 +287,43 @@ func TestRestoreFails(t *testing.T) {
 	}
 }
 
+// A restored database whose Service answers nothing for a moment after
+// the cluster is ready, as when its primary has just restarted, is tried
+// again; one that never answers fails the run.
+func TestRestoreConnectsOnceUp(t *testing.T) {
+	for name, tc := range map[string]struct {
+		refusals int
+		want     string
+	}{
+		"up after two tries": {2, ""},
+		"never up":           {-1, "reading the restored database: failed to connect"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			rig := newRestoreRig(t, 2, played(t, "1 minute"))
+			rig.r.connectWait = time.Second
+			read, tries := rig.r.read, 0
+			rig.r.read = func(ctx context.Context, user, password, db string) (store.Restored, error) {
+				tries++
+				if tc.refusals < 0 || tries <= tc.refusals {
+					// Nothing listens on port 1.
+					return store.ReadRestored(ctx, store.RestoredDB{URL: "postgres://keel@127.0.0.1:1/keel?connect_timeout=1"})
+				}
+				return read(ctx, user, password, db)
+			}
+			res := rig.r.run(context.Background())
+			if res.reason == "" != (tc.want == "") || !strings.Contains(res.reason, tc.want) {
+				t.Fatalf("reason %q, want %q\n%s", res.reason, tc.want, rig.log)
+			}
+			if !strings.Contains(rig.log.String(), `"phase":"connecting"`) {
+				t.Errorf("no try was logged: %s", rig.log)
+			}
+			if tc.refusals > 0 && tries != tc.refusals+1 {
+				t.Errorf("%d tries, want %d", tries, tc.refusals+1)
+			}
+		})
+	}
+}
+
 func TestRestoreTestConfig(t *testing.T) {
 	var out, errOut bytes.Buffer
 	status := run(context.Background(), []string{"restore-test"}, env(map[string]string{"KEEL_RESTORE_WAIT": "soon"}), &out, &errOut)
