@@ -1,4 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-only
+- name: Log martians on the public interface
+  ansible.builtin.set_fact:
+    hardening_sysctl: >-
+      {{ hardening_sysctl | combine({'net.ipv4.conf.' ~ ansible_facts.default_ipv4.interface ~ '.log_martians': 1}) }}
+
 - name: Write the hardened kernel settings
   ansible.builtin.template:
     src: sysctl.conf.j2

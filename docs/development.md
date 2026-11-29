@@ -8545,7 +8545,11 @@ established connections, the tailnet's interface, the cluster's own pod
 and service networks, DHCP's answers, and the ICMP that keeps a network
 working. Its `forward` drops any new connection arriving from the public
 interface, so no NodePort or host port is reachable whatever a Service
-says. It is written in one transaction that never touches another table:
+says, and refuses any connection to a Service's address that would leave
+by it: a Service with no ready endpoint, as while a database's primary
+restarts, is passed by kube-router's accept before kube-proxy's reject,
+and its connections would go out to the internet unanswered for two
+minutes rather than be refused. It is written in one transaction that never touches another table:
 k3s's and Tailscale's rules are theirs. Ubuntu's `nftables.service` stays
 off, as it flushes every table when it starts and stops.
 
@@ -8632,7 +8636,7 @@ taken too.
 | Mounts | `/tmp` in memory, and `/dev/shm`, with `nodev,nosuid,noexec` |
 | Boot | `audit=1 audit_backlog_limit=8192 apparmor=1` on the kernel's command line; no memory kept back for crash dumps (`crashkernel=` removed, 512 MB given back); AppArmor on |
 | Kernel | ASLR (`randomize_va_space=2`), `ptrace_scope=1`, no core dumps (`suid_dumpable=0`, a hard limit of 0, systemd-coredump storing none). Beyond CIS: `kptr_restrict=2`, `dmesg_restrict=1`, eBPF for root alone and its JIT hardened, `protected_fifos=2`, `protected_regular=2` |
-| Network | No redirects sent or taken, no source routing, strict reverse-path filtering, martians logged, SYN cookies, broadcasts and bogus ICMP ignored; IPv6 router advertisements ignored (the machine has no IPv6). Beyond CIS: no multicast DNS or LLMNR |
+| Network | No redirects sent or taken, no source routing, strict reverse-path filtering, martians logged on the public interface (not through `all` and `default`, which every pod's network copies: a pod hears its own ARP broadcasts back through the bridge's hairpin), SYN cookies, broadcasts and bogus ICMP ignored; IPv6 router advertisements ignored (the machine has no IPv6). Beyond CIS: no multicast DNS or LLMNR |
 | Services | About twenty of the image's packages purged (VMware's tools, apport, kdump, snapd, iSCSI, multipath, LVM, mdadm, udisks, thermald, fwupd, rsyslog, ufw, cloud-init …); what Ubuntu's metapackages need is kept with its units masked. No mail server. chrony the only time service, every source authenticated with NTS. cron and at for root alone |
 | Access | No SSH server (Tailscale SSH serves SSH); root the only account with a shell, every other locked; `su` for nobody; `sudo` in its own terminal; passwords of 14 characters and 4 classes, yescrypt; 5 failed logins lock an account for 15 minutes, root excepted; `umask 027`; a 15-minute idle shell timeout; banners that name no system |
 | Logging | journald on disk, compressed, capped at 1 GB, the only log. auditd with the benchmark's rules (time, identity, network, sudo, logins and sessions, permissions, refused access, mounts, deletions, AppArmor, modules, every set-user-ID program on the disk), locked until the next boot; 10 logs of 50 MB |
@@ -9504,7 +9508,10 @@ account that may make, read and delete databases there, read the one
 password, and nothing else,
 it makes `keel-restore-check`, one instance recovered from the live
 archive with the read-only key and with no archiver of its own, so it can
-never write into what it reads; waits for it, up to 45 minutes; and
+never write into what it reads; waits for it, up to 45 minutes; connects,
+trying again for two minutes while it cannot (CloudNativePG calls the
+database ready as its primary restarts, and its Service may have no ready
+endpoint for a moment after); and
 checks, as the role CloudNativePG made for it, that the schema is at
 least this build's, every table of the migrations exists, the world, its
 lease and its checkpoint are there, and the newest checkpoint is younger

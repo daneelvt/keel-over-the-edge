@@ -46,6 +46,7 @@
           - verify_nft.stdout is search('iifname "tailscale0" accept')
           - verify_nft.stdout is search('hook forward priority filter; policy accept;')
           - verify_nft.stdout is search('ct state new drop')
+          - verify_nft.stdout is search('ip daddr 10.43.0.0/16 reject')
         quiet: true
 
     - name: Read the services that must stay off  # noqa: command-instead-of-module (a check, which must not change them)

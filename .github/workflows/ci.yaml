@@ -200,14 +200,17 @@ jobs:
       # and not here as well: beside every other package at once on the
       # runner's four cores, the simulation's took up to Go's ten minutes
       # for a package, and over (alone, in the next step, under seven).
+      # Twenty minutes a package, as the race steps above: Go's default ten
+      # left the game server's about 1.25 times its usual time, and a runner
+      # 1.6 times slower than the last ran it out.
       - name: Every test at its full length, and those the short run skips, without the race detector
         shell: bash
         run: |
           if [ "$RUNNER_ARCH" = X64 ]; then
             mapfile -t packages < <(go list ./... | grep -vxE '.*/internal/(physics|sim|sky|worldgen)')
-            go test "${packages[@]}"
+            go test -timeout 20m "${packages[@]}"
           else
-            go test ./...
+            go test -timeout 20m ./...
           fi
       - name: The physics, simulation, sky and world generator tests at their full length, built for amd64 with fused multiply-add available
         if: runner.arch == 'X64'

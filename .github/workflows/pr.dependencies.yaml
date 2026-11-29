@@ -76,12 +76,35 @@ jobs:
         run: go tool govulncheck ./...
       - name: Registry signatures of client packages
         working-directory: client
-        run: npm audit signatures
+        run: |
+          # The registry now and then answers one package's attestations
+          # with a bare "OK" (npm's FETCH_ERROR, invalid json response
+          # body): that, and only that, is asked again, three times at most.
+          # A signature missing or wrong fails at once.
+          for try in 1 2 3; do
+            if npm audit signatures 2>"$RUNNER_TEMP/audit.err"; then exit 0; fi
+            cat "$RUNNER_TEMP/audit.err" >&2
+            grep -q 'invalid json response body' "$RUNNER_TEMP/audit.err" || exit 1
+            echo "::warning::the registry answered with no JSON (try $try): asking again"
+            sleep 10
+          done
+          exit 1
       - name: Registry signatures of the website's packages
         working-directory: website
         run: |
           npm ci --no-audit --no-fund
-          npm audit signatures
+          # The registry now and then answers one package's attestations
+          # with a bare "OK" (npm's FETCH_ERROR, invalid json response
+          # body): that, and only that, is asked again, three times at most.
+          # A signature missing or wrong fails at once.
+          for try in 1 2 3; do
+            if npm audit signatures 2>"$RUNNER_TEMP/audit.err"; then exit 0; fi
+            cat "$RUNNER_TEMP/audit.err" >&2
+            grep -q 'invalid json response body' "$RUNNER_TEMP/audit.err" || exit 1
+            echo "::warning::the registry answered with no JSON (try $try): asking again"
+            sleep 10
+          done
+          exit 1
 
   pr-dependencies:
     name: pr-dependencies

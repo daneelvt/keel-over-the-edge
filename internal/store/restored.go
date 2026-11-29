@@ -85,6 +85,11 @@ func ReadRestored(ctx context.Context, db RestoredDB) (Restored, error) {
 	return readRestored(ctx, conn)
 }
 
+// NotUpYet is whether ReadRestored failed only because the database could
+// not be connected to yet: refused, unreachable, timed out, or starting
+// up. Tried again, it may answer.
+func NotUpYet(err error) bool { return notYet(err) }
+
 func readRestored(ctx context.Context, conn *pgx.Conn) (Restored, error) {
 	r := Restored{Rows: map[string]int64{}}
 	var exists bool

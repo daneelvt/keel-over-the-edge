@@ -38,5 +38,12 @@ table inet hostfw {
 		# Nothing from outside starts a connection through the node: no
 		# NodePort or host port is reachable, whatever a Service says.
 		iifname "{{ firewall_public_interface }}" ct state new drop
+
+		# A Service's address never leaves the machine. A connection to a
+		# Service with no ready endpoint, as while a database's primary
+		# restarts, passes kube-router's accept before it meets kube-proxy's
+		# reject, and would go out unanswered for two minutes: refused here
+		# at once, and tried again by whoever made it.
+		oifname "{{ firewall_public_interface }}" ip daddr {{ firewall_services }} reject with icmpx port-unreachable
 	}
 }

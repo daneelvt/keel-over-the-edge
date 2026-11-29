@@ -450,7 +450,12 @@ func TestLiveToReplay(t *testing.T) {
 	if !bytes.Equal(end, session.end) {
 		t.Fatal("the replay's last frame differs from the session's")
 	}
-	// The same log replayed again gives the same bytes.
+	// The same log replayed again, with another number of workers, gives
+	// the same bytes. With -short, TestFixture's replays with one worker
+	// and with eight stand for it.
+	if testing.Short() {
+		return
+	}
 	if _, again := replayLog(t, session.log, 1); !bytes.Equal(again, end) {
 		t.Fatal("two replays of one log differ")
 	}
