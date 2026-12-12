@@ -14,7 +14,7 @@ metadata:
   name: k3s-server
   namespace: system-upgrade
 spec:
-  version: v1.37.2+k3s1
+  version: v1.37.3+k3s1
   concurrency: 1
   cordon: true
   serviceAccountName: system-upgrade
@@ -32,4 +32,4 @@ spec:
     timeZone: UTC
   upgrade:
     # renovate: image=rancher/k3s-upgrade versioning=regex:^v(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)-k3s(?<build>\d+)$
-    image: rancher/k3s-upgrade:v1.37.2-k3s1@sha256:69b48cf32cf51ed23ed86348fc913db1e00d1ddc00369ded18953dcad859a6e1
+    image: rancher/k3s-upgrade:v1.37.3-k3s1@sha256:bacf86fdc3449d96afacc27d93fcacc08f68d0450b0cbdc9bc65bdaa70109bc2
