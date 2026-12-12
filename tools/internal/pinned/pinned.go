@@ -39,31 +39,31 @@ type release struct {
 }
 
 var releases = []release{
-	{"tinygo-org/tinygo", "darwin-amd64", "v0.44.0", "405b8241e20825cd3e7267706eb27c4f40fe372f3548a4d7f80ef2eb640957a7"},
-	{"tinygo-org/tinygo", "darwin-arm64", "v0.44.0", "696a37db149c2c37ed0da96cc1f2cca2630fca0c4dd19823a2a481c9b4a6a748"},
-	{"tinygo-org/tinygo", "linux-amd64", "v0.44.0", "ed0f45543a49ff2a99120a5a1b8814a0750e1fda1a66f8e2a0a172576134aaf9"},
-	{"tinygo-org/tinygo", "linux-arm64", "v0.44.0", "48cece9e1e886a176caad0918182d90f8348ad3084774e6239f42e5e11e40990"},
+	{"tinygo-org/tinygo", "darwin-amd64", "v0.45.0", "75b73c69374a6a71b2e21dedd5d244bb3a8c2fd680c3df2fa5c2576319501979"},
+	{"tinygo-org/tinygo", "darwin-arm64", "v0.45.0", "3feb25a3f5c0a9f95351724bd587611ff80fba29a6e26100d777ff8fe5c513a7"},
+	{"tinygo-org/tinygo", "linux-amd64", "v0.45.0", "a8557e525b8b125b02ca52b6ece5ec3bd9bda8e6d9a04321a3b3a9c5c82bc8a8"},
+	{"tinygo-org/tinygo", "linux-arm64", "v0.45.0", "20884c786bd891a6dc7f195d9fd71ddf2a9554039a039d9d5b986667cfb81576"},
 
-	{"sigstore/cosign", "darwin-amd64", "v3.1.5", "8b6133ebdaf1e5c50df1eb4602d242a0581b63bbcf5fff3883148781cba71403"},
-	{"sigstore/cosign", "darwin-arm64", "v3.1.5", "35cfceffe68448019f75bcbb2c470045ee2f4264cf5ad6d564f08f327f97d13f"},
-	{"sigstore/cosign", "linux-amd64", "v3.1.5", "912502def4baf810eaf36b210a4f51e1da214f9f6d664e2a9a2154cfc67ee0d6"},
-	{"sigstore/cosign", "linux-arm64", "v3.1.5", "516893301e9ec0f2594edfcf8f943ec3b3ba96f3aad2b507eff2b71e644e5fca"},
+	{"sigstore/cosign", "darwin-amd64", "v3.1.6", "a91eebd5824c1d40a2f3fb730a65f470ec0acf99e5c63dc7b79c322eeb9b5549"},
+	{"sigstore/cosign", "darwin-arm64", "v3.1.6", "0ce6045c42e9f21427b3a8b70d54b130ca35cdd88a38358cc303fc6fec7366ba"},
+	{"sigstore/cosign", "linux-amd64", "v3.1.6", "318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6"},
+	{"sigstore/cosign", "linux-arm64", "v3.1.6", "bbb2ebc765f483cf9fac42da8763dddc2b55b350ee12ea0c44a520a6d6d52334"},
 
 	{"fluxcd/flux2", "darwin-amd64", "v2.10.1", "0e083b1a53887ffee1624c67de74eea3ed9d7fd0215efb4b4090c8cc97abb824"},
 	{"fluxcd/flux2", "darwin-arm64", "v2.10.1", "c0a8dc285c568905ae38e25074985f3181c82a3c8d66316959561f27a626909d"},
 	{"fluxcd/flux2", "linux-amd64", "v2.10.1", "967365ff84aabc97871827ff33713ef0c09f62dd83c18759e3a5e39adcea9285"},
 	{"fluxcd/flux2", "linux-arm64", "v2.10.1", "da18ddb25c9614405d9e2f13ad014fd660bfcbe7218674cabf9325db73f811e2"},
 
-	{"aquasecurity/kube-bench", "linux-amd64", "v0.16.0", "82dbc7e598740dc9344d41f8ad0b8210d57c4c00bdb2c5f1d8a69a2b98baddcf"},
-	{"aquasecurity/kube-bench", "linux-arm64", "v0.16.0", "64500561f5fcaa3f86fe951ed26bbfc28f7bbf3d2eac13843abfd2924955d10b"},
+	{"aquasecurity/kube-bench", "linux-amd64", "v0.17.0", "6cdba6e4a191beca209270b4ff8d4f49405a865532b648f29c3b97ab110567ff"},
+	{"aquasecurity/kube-bench", "linux-arm64", "v0.17.0", "e711180a24be81e69dc6f18ca3f8ebeac2614b78696ffe26887d923b66a232c0"},
 
-	{"opentofu/opentofu", "darwin-arm64", "v1.13.10", "72d39c8492f04bb0fb1642615ad29fdfe35e6a344bd2ad425c5bc8559e7e2b61"},
-	{"opentofu/opentofu", "linux-amd64", "v1.13.10", "f606b6117ee03177374806d56d580bde7b512aff69f86d2b9f3148dced4ca375"},
-	{"opentofu/opentofu", "linux-arm64", "v1.13.10", "9dcdabf93c5209feaa35a7bb6d41f4d71b0880c4c4dfaf275d612f5b6facc28a"},
+	{"opentofu/opentofu", "darwin-arm64", "v1.13.11", "c8ee182ccaef2385133724d5267143aa209908f959abfa90be327348f21d9c4e"},
+	{"opentofu/opentofu", "linux-amd64", "v1.13.11", "a1a6709a90d0e83a8ad8108df9a1aeec7e9d33127670e5a4ccbe244125a79e44"},
+	{"opentofu/opentofu", "linux-arm64", "v1.13.11", "f161e2190a1b1c743748bc73acb2a0d9f139e01334d10fbf5213ced0cf7484aa"},
 
-	{"VictoriaMetrics/VictoriaMetrics", "darwin-arm64", "v1.157.0", "7659c865b7c24693c2da80d9ce8fd1252eb47b2d4e9cc574b6116c1d473142a2"},
-	{"VictoriaMetrics/VictoriaMetrics", "linux-amd64", "v1.157.0", "f797ecaa5045a8f8095a813a3b3e2ef697e4086affcc174547cf559768044862"},
-	{"VictoriaMetrics/VictoriaMetrics", "linux-arm64", "v1.157.0", "7043d79387fef738c687d811553c4eb3bd3251e52b912141855265de2dcd27d8"},
+	{"VictoriaMetrics/VictoriaMetrics", "darwin-arm64", "v1.158.0", "e699be2f47038eb84fae86b44e00a74132e7cddbc85656c87cf5d4ac70865438"},
+	{"VictoriaMetrics/VictoriaMetrics", "linux-amd64", "v1.158.0", "1da7a2f0011b1ef80dce5b5fd58e5b1d9f864088802785ba63b7d92f950b5334"},
+	{"VictoriaMetrics/VictoriaMetrics", "linux-arm64", "v1.158.0", "f7f397cc13a1e7da64acf979ee78efd446d87ecc9a3988451317c3481c590b72"},
 
 	{"zeux/meshoptimizer", "darwin-arm64", "v1.3", "1002fe6a437aa005eca541502c27b8d2b184f91f4ad0c6d282e3614a1e35e75a"},
 }
