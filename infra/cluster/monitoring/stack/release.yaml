@@ -50,7 +50,7 @@ spec:
       spec:
         image:
           # renovate: image=victoriametrics/victoria-metrics
-          tag: v1.157.0@sha256:322a7a92fdcc269280e9c38af94c83bc76827a31b792acbc60e44394e7f29c20
+          tag: v1.159.0@sha256:96d3d5b7f49e031b9fab57f4972ac792486fa0efa562bcc3b3113dffb6e1ea14
         useStrictSecurity: true
         retentionPeriod: 90d
         extraArgs:
@@ -76,7 +76,7 @@ spec:
       spec:
         image:
           # renovate: image=victoriametrics/vmagent
-          tag: v1.157.0@sha256:cd0b125ac86821cbd6a020fc048908b2fc138d2ac121485c621a40ee63c93070
+          tag: v1.159.0@sha256:0ee1ecd8af77abec18f81a3905ea92f8dca3480bdbc4d85f178bab3ad4ac621e
         useStrictSecurity: true
         scrapeInterval: 30s
         resources:
@@ -92,7 +92,7 @@ spec:
       spec:
         image:
           # renovate: image=victoriametrics/vmalert
-          tag: v1.157.0@sha256:c550cfc345a1f3e130a3c78b3f5a910122448c66b3008d9a29eaa0559e9a23dd
+          tag: v1.159.0@sha256:def50f99c54475118ef0d03f0f06e0675fed67a90e7eb5bcf9ead2f12a0c795c
         useStrictSecurity: true
         evaluationInterval: 30s
         resources:
@@ -172,7 +172,7 @@ spec:
       fullnameOverride: grafana
       image:
         # renovate: image=grafana/grafana versioning=regex:^(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)-distroless$
-        tag: 13.3.2-distroless@sha256:d9425e704fa9dff189966b827fbc9b63befc5b443999c7b82193f1b1a73c74f7
+        tag: 13.4.1-distroless@sha256:f7c88e29d25c4fa73c4fdce494830fa7141a7ade75d1afcb03df277590eddf4c
       # No state: every dashboard and data source is in the repository, and
       # a restart loses nothing.
       persistence:

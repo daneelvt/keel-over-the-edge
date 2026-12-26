@@ -11,7 +11,7 @@ metadata:
 spec:
   image:
     # renovate: image=victoriametrics/victoria-logs
-    tag: v1.54.0@sha256:ee4e820cac3721f5f5d91641b950c22439593adc4224f9655e5333d5a84c1dfe
+    tag: v1.56.0@sha256:66f069eca6c23ac2480e4344df62e70875834d90659d54897ab8ab46380ab673
   useStrictSecurity: true
   retentionPeriod: 14d
   retentionMaxDiskSpaceUsageBytes: 20GiB
@@ -64,7 +64,7 @@ metadata:
 spec:
   image:
     # renovate: image=victoriametrics/vlagent
-    tag: v1.54.0@sha256:fcfb8ce38b503c691fa8e794ba1812fda82e363207235afbd7ceeb95eb18def0
+    tag: v1.56.0@sha256:e23adaea225dfbccb1c7667779e48389225b398570485b43d587e00c46312063
   k8sCollector:
     enabled: true
     includePodLabels: true
